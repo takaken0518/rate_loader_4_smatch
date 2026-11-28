@@ -43,10 +43,34 @@ export default function PrivacyPage() {
 
                   <section className="space-y-2">
                     <h2 className="text-base font-bold text-white sm:text-lg">
-                      2. アフィリエイト広告・第三者配信広告について
+                      2. アフィリエイト広告・第三者配信広告（Google AdSense 等）について
                     </h2>
                     <p>
-                      当サイトは、運営・サーバー維持のために成果報酬型アフィリエイトプログラム（A8.net、もしもアフィリエイト、バリューコマース、Amazonアソシエイト、楽天アフィリエイト等の各種 ASP）および広告配信サービスを利用する場合があります。
+                      当サイトは、運営・サーバー維持のために、Google AdSense などの第三者配信の広告サービスおよび成果報酬型アフィリエイトプログラム（A8.net、もしもアフィリエイト、バリューコマース、Amazonアソシエイト、楽天アフィリエイト等の各種 ASP）を利用する場合があります。
+                    </p>
+                    <p>
+                      Google などの第三者配信事業者は Cookie（クッキー）を使用して、ユーザーが当サイトや他のウェブサイトに過去にアクセスした情報に基づき、ユーザーの興味・関心に応じた広告（パーソナライズ広告）を配信することがあります。
+                    </p>
+                    <p>
+                      ユーザーは、Google の{" "}
+                      <a
+                        href="https://adssettings.google.com/authenticated"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sky-300 underline underline-offset-4 hover:text-sky-200"
+                      >
+                        広告設定（マイ アド センター）
+                      </a>{" "}
+                      にアクセスすることで、パーソナライズ広告を無効にできます。また、{" "}
+                      <a
+                        href="https://www.aboutads.info/choices/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sky-300 underline underline-offset-4 hover:text-sky-200"
+                      >
+                        www.aboutads.info
+                      </a>{" "}
+                      にアクセスすることで、パーソナライズ広告に使われる第三者配信事業者の Cookie を無効にできます。
                     </p>
                     <p>
                       アフィリエイトリンクやプロモーションを含む枠には「PR」または「アフィリエイト広告を含みます」等の明示表記を行っています。なお、OBS Studio 用のオーバーレイ表示画面（<code className="rounded bg-slate-800 px-1.5 py-0.5 text-sky-300">/overlay</code>）には広告・計測タグを一切表示しません。

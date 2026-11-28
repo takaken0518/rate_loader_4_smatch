@@ -3,14 +3,16 @@
 // ASP 規約違反やインプレッション計測漏れの原因になるため、ネイティブ img / picture を使用します。
 "use client";
 
-import React, { useMemo, useSyncExternalStore } from "react";
+import React, { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { ExternalLink, Megaphone } from "lucide-react";
+import { ADSENSE_CONFIG } from "@/config/adsense";
 import {
   AFFILIATE_BANNERS,
   AFFILIATE_PRODUCTS,
   isSafeHttpUrl,
   type AffiliateLinkVariant,
 } from "@/config/affiliates";
+import { AdSenseUnit } from "@/components/AdSenseUnit";
 
 interface AffiliateBannerProps {
   className?: string;
@@ -60,6 +62,11 @@ function getClientBannerIndex(count: number): number {
 }
 
 export function AffiliateBanner({ className = "" }: AffiliateBannerProps) {
+  const [adSenseUnfilled, setAdSenseUnfilled] = useState(false);
+  const handleAdSenseUnfilled = useCallback(() => {
+    setAdSenseUnfilled(true);
+  }, []);
+
   const activeBanners = useMemo(
     () =>
       AFFILIATE_BANNERS.filter(
@@ -86,6 +93,45 @@ export function AffiliateBanner({ className = "" }: AffiliateBannerProps) {
     () => getClientBannerIndex(activeBanners.length),
     getServerBannerIndex
   );
+
+  const showAdSense =
+    ADSENSE_CONFIG.isUnitEnabled &&
+    !adSenseUnfilled &&
+    Boolean(ADSENSE_CONFIG.clientId && ADSENSE_CONFIG.slotId);
+
+  if (showAdSense) {
+    return (
+      <aside
+        aria-label="広告（パーソナライズ広告）"
+        className={`rounded-2xl border border-slate-800/80 bg-slate-900/60 p-4 shadow-xl sm:p-5 ${className}`}
+      >
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="rounded border border-slate-700 bg-slate-800/90 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-slate-300">
+              PR
+            </span>
+            <span className="text-[11px] text-slate-400">
+              広告（ユーザーの興味・関心に応じた広告が表示されます）
+            </span>
+          </div>
+          {ADSENSE_CONFIG.isTestMode && (
+            <span className="rounded border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
+              Google AdSense（テストモード）
+            </span>
+          )}
+        </div>
+
+        <div className="min-h-[100px] overflow-hidden rounded-xl border border-slate-800/80 bg-slate-950/70 p-2 sm:p-3">
+          <AdSenseUnit
+            clientId={ADSENSE_CONFIG.clientId!}
+            slotId={ADSENSE_CONFIG.slotId!}
+            isTestMode={ADSENSE_CONFIG.isTestMode}
+            onUnfilled={handleAdSenseUnfilled}
+          />
+        </div>
+      </aside>
+    );
+  }
 
   const hasContent = activeBanners.length > 0 || activeProducts.length > 0;
 
@@ -116,9 +162,21 @@ export function AffiliateBanner({ className = "" }: AffiliateBannerProps) {
           <Megaphone className="h-5 w-5 text-slate-500" />
           <p className="text-xs text-slate-400">
             <code className="rounded bg-slate-800 px-1.5 py-0.5 text-sky-300">
+              .env.local
+            </code>{" "}
+            に{" "}
+            <code className="rounded bg-slate-800 px-1.5 py-0.5 text-sky-300">
+              NEXT_PUBLIC_ADSENSE_CLIENT
+            </code>{" "}
+            /{" "}
+            <code className="rounded bg-slate-800 px-1.5 py-0.5 text-sky-300">
+              NEXT_PUBLIC_ADSENSE_SLOT
+            </code>{" "}
+            を設定して Google AdSense を有効化するか、{" "}
+            <code className="rounded bg-slate-800 px-1.5 py-0.5 text-sky-300">
               src/config/affiliates.ts
             </code>{" "}
-            に A8.net・もしもアフィリエイト・Amazon・楽天などのバナーや商品リンクを登録すると、ここに表示されます。
+            にバナーや商品リンクを登録すると、ここに表示されます。
           </p>
           <p className="text-[11px] text-slate-500">
             ※ OBS 用オーバーレイ画面（/overlay）には広告は一切表示されません。

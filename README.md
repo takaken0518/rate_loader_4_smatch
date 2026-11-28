@@ -44,6 +44,19 @@ bun dev
 3. そのまま「Deploy」をクリックするだけで公開URLが発行されます
 4. 発行されたURLにアクセスして OBS 用URLを生成し、OBS の「ブラウザ」ソースに設定してください
 
+## Google AdSense（パーソナライズ広告）の設定方法
+
+ユーザーの興味・関心に合わせた広告を自動配信したい場合は、環境変数を設定するだけで Google AdSense を有効化できます。
+
+1. **審査申請時**：`.env.local`（Vercel の場合は Environment Variables）に `NEXT_PUBLIC_ADSENSE_CLIENT`（例: `ca-pub-1234567890123456`）を設定してデプロイします。
+   - トップページ（`/`）に所有権確認メタタグ（`<meta name="google-adsense-account">`）、`adsbygoogle.js`、`/ads.txt`、およびトップページ専用 CSP が自動で有効化されます。
+   - この時点（`NEXT_PUBLIC_ADSENSE_SLOT` 未設定時）は、引き続き `src/config/affiliates.ts` の既存バナーが表示されます。
+2. **審査通過後**：AdSense 管理画面でディスプレイ広告ユニットを作成し、取得したスロットIDを `NEXT_PUBLIC_ADSENSE_SLOT`（数字ID）に設定します。
+   - ダッシュボード下部の広告枠が Google AdSense のパーソナライズ広告へ自動的に切り替わります。
+3. **フォールバック仕様と除外画面**：
+   - AdSense 環境変数が未設定の場合や、本番環境で広告枠が未配信（`unfilled`）となった場合は、自動的に `src/config/affiliates.ts` のアフィリエイトバナー・商品カードへフォールバックします。
+   - OBS 用オーバーレイ画面（`/overlay`）には AdSense スクリプト・メタタグ・広告枠は一切出力されません。
+
 ## アフィリエイト広告バナーの設定方法
 
 ダッシュボード下部（フッター上）に ASP アフィリエイトバナーやおすすめ機材・サービスカードを表示できます。OBS 用オーバーレイ画面（`/overlay`）には広告やフッターは一切表示されません。
