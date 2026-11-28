@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Smatch OBS Rate Overlay
 
-## Getting Started
+スマブラ対戦交流プラットフォーム「[スマッチ (smatch-jp.com)](https://smatch-jp.com/)」の現在レート・最高レート・対戦成績を定期的に取得し、OBS Studio の配信画面へ自動反映するオーバーレイ Web アプリです。
 
-First, run the development server:
+## 主な機能
+
+- **URL / ユーザーID を入れるだけ**：`https://smatch-jp.com/user/1234/` や `1234` を入力するだけで設定完了
+- **自動更新（省負荷スマートポーリング）**：1分〜5分間隔（推奨3分）で公式データを自動取得。サーバー側キャッシュ（55秒）＋CDNエッジキャッシュ、非表示時の自動停止、長時間放置時の自動減速を備え、数千人規模の利用でもサーバー負荷を抑えます。
+- **取得・表示項目**：
+  - 現在のレート（ランク称号バッジ付き）
+  - 最高レート
+  - 対戦成績（勝利数・敗北数・勝率）
+  - 連勝数（Streak）
+  - 前日比・配信開始時からの増減（配信比）
+  - 現在の順位
+  - 1on1 / 特おま モード切替対応
+- **配信向け演出・カスタマイズ**：
+  - レート変動時のカウントアップ／ダウン＆勝敗ポップアップアニメーション
+  - 12種類のテーマ（グラス / ダーク / ネオン / サイバー / かわいい / パステル / ポップ / レトロ / 和風 / オーロラ / ミニマル / カスタム）
+  - 3種類のレイアウト（横長バー / カード型 / コンパクト）
+  - 背景透過率・アクセントカラー・文字サイズ・表示項目の個別 ON/OFF
+
+## 技術スタック
+
+- **Next.js (App Router / TypeScript / Tailwind CSS)**
+- **Hono** (`src/app/api/[[...route]]/route.ts` にて API を統合)
+- **Bun** (パッケージ管理・開発・ビルド)
+
+## ローカルでの起動方法
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
+bun install
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+ブラウザで `http://localhost:3000` を開くと設定・プレビュー画面が表示されます。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 無料での公開（リリース）方法
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+データベース不要で設計されているため、**Vercel** などの無料枠で完全0円運用できます。
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. このリポジトリを GitHub にプッシュする
+2. [Vercel](https://vercel.com/) に無料アカウント（Hobby プラン）でログインし、「Add New Project」からリポジトリを選択
+3. そのまま「Deploy」をクリックするだけで公開URLが発行されます
+4. 発行されたURLにアクセスして OBS 用URLを生成し、OBS の「ブラウザ」ソースに設定してください
