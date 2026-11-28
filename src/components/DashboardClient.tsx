@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   Check,
+  ChevronDown,
+  ChevronUp,
   Copy,
   ExternalLink,
   HelpCircle,
@@ -169,6 +171,30 @@ export function DashboardClient() {
   const [copied, setCopied] = useState<boolean>(false);
   const [reloadNonce, setReloadNonce] = useState<number>(0);
   const [isHelpOpen, setIsHelpOpen] = useState<boolean>(false);
+  const previewSectionRef = useRef<HTMLElement | null>(null);
+  const [isPreviewOutOfView, setIsPreviewOutOfView] = useState<boolean>(false);
+  const [isMobilePreviewCollapsed, setIsMobilePreviewCollapsed] =
+    useState<boolean>(false);
+
+  useEffect(() => {
+    const target = previewSectionRef.current;
+    if (!target || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const scrolledPastTop =
+          !entry.isIntersecting && entry.boundingClientRect.bottom <= 84;
+        setIsPreviewOutOfView(scrolledPastTop);
+      },
+      {
+        rootMargin: "-76px 0px 0px 0px",
+        threshold: 0.05,
+      }
+    );
+
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!isHelpOpen) return;
@@ -374,6 +400,31 @@ export function DashboardClient() {
                 <div className="flex shrink-0 items-center gap-2">
                   <button
                     type="button"
+                    disabled={!hasValidUser}
+                    onClick={handleCopy}
+                    title={
+                      hasValidUser
+                        ? "OBS用オーバーレイURLをコピー"
+                        : "ユーザーURLまたはIDを読み込むとコピーできます"
+                    }
+                    aria-label="OBS用オーバーレイURLをコピー"
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-500 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 sm:px-3"
+                  >
+                    {copied ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 shrink-0" />
+                        コピー完了
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5 shrink-0" />
+                        <span className="sm:hidden">URLコピー</span>
+                        <span className="hidden sm:inline">OBS用URLコピー</span>
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => setIsHelpOpen(true)}
                     className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-blue-500/40 bg-blue-500/15 px-2.5 py-1.5 text-xs font-bold text-blue-200 transition hover:bg-blue-500/25 active:scale-[0.98] sm:px-3"
                   >
@@ -384,7 +435,7 @@ export function DashboardClient() {
                     href="https://smatch-jp.com/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hidden items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-slate-700 sm:inline-flex"
+                    className="hidden items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-slate-700 md:inline-flex"
                   >
                     スマッチ公式サイト
                     <ExternalLink className="h-3.5 w-3.5" />
@@ -393,10 +444,114 @@ export function DashboardClient() {
               </div>
             </header>
 
+            {/* Fixed Compact Preview Dock for 1-column viewports (< lg) */}
+            {isPreviewOutOfView && (
+              <div className="fixed inset-x-0 top-[72px] z-30 border-b border-slate-700/80 bg-slate-900/95 shadow-2xl shadow-black/50 backdrop-blur-md sm:top-[76px] lg:hidden">
+                <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3.5 py-2 sm:px-6">
+                  <div className="flex min-w-0 items-center gap-1.5">
+                    <Monitor className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                    <span className="truncate text-xs font-bold text-white">
+                      リアルタイムプレビュー
+                    </span>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {!isMobilePreviewCollapsed && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPreviewBg((prev) =>
+                              prev === "checker" ? "game" : "checker"
+                            )
+                          }
+                          className="whitespace-nowrap rounded-md border border-slate-700 bg-slate-800 px-2 py-1 text-[11px] font-medium text-slate-300 transition hover:bg-slate-700 hover:text-white"
+                        >
+                          {previewBg === "checker" ? "配信風" : "透過"}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={!previewStats}
+                          onClick={() => simulateMatch(16)}
+                          className="whitespace-nowrap rounded-md border border-emerald-500/30 bg-emerald-600/20 px-2 py-1 text-[11px] font-bold text-emerald-300 transition hover:bg-emerald-600/30 disabled:opacity-40"
+                        >
+                          +16
+                        </button>
+                        <button
+                          type="button"
+                          disabled={!previewStats}
+                          onClick={() => simulateMatch(-15)}
+                          className="whitespace-nowrap rounded-md border border-rose-500/30 bg-rose-600/20 px-2 py-1 text-[11px] font-bold text-rose-300 transition hover:bg-rose-600/30 disabled:opacity-40"
+                        >
+                          -15
+                        </button>
+                      </>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setIsMobilePreviewCollapsed((prev) => !prev)
+                      }
+                      aria-expanded={!isMobilePreviewCollapsed}
+                      className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-slate-700 bg-slate-800 px-2 py-1 text-[11px] font-medium text-slate-200 transition hover:bg-slate-700"
+                    >
+                      {isMobilePreviewCollapsed ? (
+                        <>
+                          <ChevronDown className="h-3.5 w-3.5" />
+                          表示
+                        </>
+                      ) : (
+                        <>
+                          <ChevronUp className="h-3.5 w-3.5" />
+                          隠す
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                {!isMobilePreviewCollapsed && (
+                  <div className="mx-auto max-w-7xl px-3.5 pb-2.5 sm:px-6">
+                    <div
+                      className={`relative overflow-hidden rounded-xl border border-slate-800 transition ${previewBg === "checker"
+                          ? "checkerboard-bg"
+                          : "bg-gradient-to-br from-indigo-950 via-slate-900 to-rose-950"
+                        }`}
+                    >
+                      {previewBg === "game" && (
+                        <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-4 opacity-15 select-none">
+                          <span className="text-center text-lg font-black tracking-widest text-white uppercase sm:text-2xl">
+                            STREAMING GAMEPLAY
+                          </span>
+                        </div>
+                      )}
+                      <div className="relative z-10 flex max-h-[190px] w-full overflow-auto p-2.5 sm:max-h-[210px] sm:p-3">
+                        <div
+                          className={
+                            config.layout === "card"
+                              ? "m-auto w-full max-w-[360px]"
+                              : "m-auto w-max"
+                          }
+                        >
+                          <OverlayView
+                            stats={previewStats}
+                            config={config}
+                            sessionStartRate={sessionStartRate}
+                            error={fetchError}
+                            isLoading={isLoading}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
             <main className="mx-auto max-w-7xl px-3.5 py-4 sm:px-6 sm:py-6 lg:px-8">
               <div className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-12">
-                {/* Left Column: User Input + Preview + Generated URL */}
-                <div className="min-w-0 space-y-5 sm:space-y-6 lg:col-span-7">
+                {/* Left Column: User Input + Sticky Preview */}
+                <div className="flex min-w-0 flex-col gap-5 sm:gap-6 lg:col-span-7">
                   {/* Step 1: User Selection */}
                   <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-xl sm:p-5">
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -452,7 +607,10 @@ export function DashboardClient() {
                   </section>
 
                   {/* Step 2: Live Preview */}
-                  <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-xl sm:p-5">
+                  <section
+                    ref={previewSectionRef}
+                    className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-xl sm:p-5 lg:sticky lg:top-[92px] lg:max-h-[calc(100dvh-108px)] lg:overflow-y-auto"
+                  >
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                       <h2 className="flex items-center gap-2 text-sm font-bold text-white">
                         <Monitor className="h-4 w-4 shrink-0 text-emerald-400" />
@@ -558,88 +716,6 @@ export function DashboardClient() {
                           {fetchedStats ? "実データに戻す" : "初期値に戻す"}
                         </button>
                       </div>
-                    </div>
-                  </section>
-
-                  {/* Step 3: OBS URL & Guide */}
-                  <section className="rounded-2xl border border-blue-500/30 bg-gradient-to-b from-slate-900 to-slate-900/90 p-4 shadow-xl sm:p-5">
-                    <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-white">
-                      <Sparkles className="h-4 w-4 shrink-0 text-amber-400" />
-                      3. OBS用オーバーレイURL
-                    </h2>
-
-                    <div className="flex flex-col gap-2 sm:flex-row">
-                      <input
-                        type="text"
-                        readOnly
-                        value={
-                          hasValidUser
-                            ? fullOverlayUrl
-                            : "ユーザーURLまたはIDを読み込むとOBS用URLが生成されます"
-                        }
-                        onClick={(e) => {
-                          if (hasValidUser) e.currentTarget.select();
-                        }}
-                        className={`min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 font-mono text-xs outline-none ${hasValidUser ? "text-sky-300" : "text-slate-500"
-                          }`}
-                      />
-                      <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0">
-                        <button
-                          type="button"
-                          disabled={!hasValidUser}
-                          onClick={handleCopy}
-                          className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-500 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
-                        >
-                          {copied ? (
-                            <>
-                              <Check className="h-4 w-4" />
-                              コピー完了
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="h-4 w-4" />
-                              URLをコピー
-                            </>
-                          )}
-                        </button>
-                        {hasValidUser ? (
-                          <a
-                            href={overlayPath}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:bg-slate-700"
-                          >
-                            開く
-                            <ExternalLink className="h-4 w-4" />
-                          </a>
-                        ) : (
-                          <span
-                            aria-disabled="true"
-                            className="inline-flex cursor-not-allowed items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-800 bg-slate-900 px-4 py-2.5 text-sm font-medium text-slate-500 opacity-50"
-                          >
-                            開く
-                            <ExternalLink className="h-4 w-4" />
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="mt-4 space-y-2 rounded-xl border border-slate-800 bg-slate-950/70 p-3.5 text-xs text-slate-300 sm:p-4">
-                      <div className="font-bold text-white">OBS Studio への追加手順</div>
-                      <ol className="list-decimal list-inside space-y-1 text-slate-400">
-                        <li>
-                          OBS の「ソース」パネルの <strong className="text-slate-200">+</strong> から「<strong className="text-slate-200">ブラウザ</strong>」を選択
-                        </li>
-                        <li>
-                          URL欄に上でコピーしたURLを貼り付け
-                        </li>
-                        <li>
-                          推奨サイズ：幅 <code className="rounded bg-slate-800 px-1.5 py-0.5 text-sky-300">{obsSize.width}</code> × 高さ <code className="rounded bg-slate-800 px-1.5 py-0.5 text-sky-300">{obsSize.height}</code>
-                        </li>
-                        <li>
-                          背景は自動で透過されます（カスタムCSSは空のままでOK）
-                        </li>
-                      </ol>
                     </div>
                   </section>
                 </div>
@@ -1049,6 +1125,92 @@ export function DashboardClient() {
                   </section>
                 </div>
               </div>
+
+              {/* Step 3: OBS URL & Guide */}
+              <section className="mt-5 rounded-2xl border border-blue-500/30 bg-gradient-to-b from-slate-900 to-slate-900/90 p-4 shadow-xl sm:mt-6 sm:p-5">
+                <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-white">
+                  <Sparkles className="h-4 w-4 shrink-0 text-amber-400" />
+                  3. OBS用オーバーレイURL
+                </h2>
+
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-6">
+                  <div className="min-w-0 lg:col-span-7">
+                    <div className="flex flex-col gap-2 sm:flex-row">
+                      <input
+                        type="text"
+                        readOnly
+                        value={
+                          hasValidUser
+                            ? fullOverlayUrl
+                            : "ユーザーURLまたはIDを読み込むとOBS用URLが生成されます"
+                        }
+                        onClick={(e) => {
+                          if (hasValidUser) e.currentTarget.select();
+                        }}
+                        className={`min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 font-mono text-xs outline-none ${hasValidUser ? "text-sky-300" : "text-slate-500"
+                          }`}
+                      />
+                      <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0">
+                        <button
+                          type="button"
+                          disabled={!hasValidUser}
+                          onClick={handleCopy}
+                          className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-500 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          {copied ? (
+                            <>
+                              <Check className="h-4 w-4" />
+                              コピー完了
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="h-4 w-4" />
+                              URLをコピー
+                            </>
+                          )}
+                        </button>
+                        {hasValidUser ? (
+                          <a
+                            href={overlayPath}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:bg-slate-700"
+                          >
+                            開く
+                            <ExternalLink className="h-4 w-4" />
+                          </a>
+                        ) : (
+                          <span
+                            aria-disabled="true"
+                            className="inline-flex cursor-not-allowed items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-800 bg-slate-900 px-4 py-2.5 text-sm font-medium text-slate-500 opacity-50"
+                          >
+                            開く
+                            <ExternalLink className="h-4 w-4" />
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="min-w-0 space-y-2 rounded-xl border border-slate-800 bg-slate-950/70 p-3.5 text-xs text-slate-300 sm:p-4 lg:col-span-5">
+                    <div className="font-bold text-white">OBS Studio への追加手順</div>
+                    <ol className="list-decimal list-inside space-y-1 text-slate-400">
+                      <li>
+                        OBS の「ソース」パネルの <strong className="text-slate-200">+</strong> から「<strong className="text-slate-200">ブラウザ</strong>」を選択
+                      </li>
+                      <li>
+                        URL欄に上でコピーしたURLを貼り付け
+                      </li>
+                      <li>
+                        推奨サイズ：幅 <code className="rounded bg-slate-800 px-1.5 py-0.5 text-sky-300">{obsSize.width}</code> × 高さ <code className="rounded bg-slate-800 px-1.5 py-0.5 text-sky-300">{obsSize.height}</code>
+                      </li>
+                      <li>
+                        背景は自動で透過されます（カスタムCSSは空のままでOK）
+                      </li>
+                    </ol>
+                  </div>
+                </div>
+              </section>
 
               {/* Affiliate Banner (Dashboard only; never rendered on /overlay) */}
               <AffiliateBanner className="mt-6" />
