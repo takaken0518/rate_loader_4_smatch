@@ -43,3 +43,12 @@ bun dev
 2. [Vercel](https://vercel.com/) に無料アカウント（Hobby プラン）でログインし、「Add New Project」からリポジトリを選択
 3. そのまま「Deploy」をクリックするだけで公開URLが発行されます
 4. 発行されたURLにアクセスして OBS 用URLを生成し、OBS の「ブラウザ」ソースに設定してください
+
+## アフィリエイト広告バナーの設定方法
+
+ダッシュボード下部（フッター上）に ASP アフィリエイトバナーやおすすめ機材・サービスカードを表示できます。OBS 用オーバーレイ画面（`/overlay`）には広告やフッターは一切表示されません。
+
+1. `src/config/affiliates.ts` を開きます。
+2. A8.net・もしもアフィリエイト・バリューコマース等の横長バナーを載せる場合は `AFFILIATE_BANNERS` にリンク URL・画像 URL（必要に応じて計測ピクセル URL）を追加します（複数登録時はランダム表示されます）。
+3. Amazon アソシエイトや楽天アフィリエイト等の配信機材・サービス紹介カードを載せる場合は `AFFILIATE_PRODUCTS` に商品情報を追加します。Amazon アソシエイトに参加している場合は `AFFILIATE_DISCLOSURE.isAmazonAssociate` を `true` に変更してください。
+4. どちらも空のままの場合、本番ビルド（`NODE_ENV=production`）では自動的に非表示となり、開発環境（`bun dev`）でのみレイアウト確認用のプレースホルダーが表示されます。

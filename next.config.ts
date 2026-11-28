@@ -16,6 +16,21 @@ const cspDirectives = [
   ...(isProd ? ["upgrade-insecure-requests"] : []),
 ];
 
+// トップページのみアフィリエイトバナー画像・1x1計測ピクセル（外部HTTPS画像）を許可
+const topPageCspDirectives = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isProd ? "" : " 'unsafe-eval'"}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data:",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  ...(isProd ? ["upgrade-insecure-requests"] : []),
+];
+
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -52,6 +67,15 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: securityHeaders,
+      },
+      {
+        source: "/",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: topPageCspDirectives.join("; "),
+          },
+        ],
       },
     ];
   },

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import {
   Check,
   Copy,
@@ -30,6 +31,8 @@ import {
   serializeOverlayConfig,
 } from "@/lib/smatch";
 import { FONT_FAMILY_OPTIONS, THEME_OPTIONS } from "@/lib/overlay-theme";
+import { AFFILIATE_DISCLOSURE } from "@/config/affiliates";
+import { AffiliateBanner } from "@/components/AffiliateBanner";
 import { OverlayView } from "@/components/OverlayView";
 import type {
   DiffMode,
@@ -1057,7 +1060,41 @@ export function DashboardClient() {
             </section>
           </div>
         </div>
+
+        {/* Affiliate Banner (Dashboard only; never rendered on /overlay) */}
+        <AffiliateBanner className="mt-6" />
       </main>
+
+      <footer className="mt-6 border-t border-slate-800/80 bg-slate-900/40">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-slate-500 sm:flex-row sm:px-6 lg:px-8">
+          <div className="space-y-0.5 text-center sm:text-left">
+            <p>
+              ※ 本ツールは「スマッチ（smatch-jp.com）」の非公式ファンメイドツールです。
+            </p>
+            {AFFILIATE_DISCLOSURE.isAmazonAssociate && (
+              <p>
+                Amazonのアソシエイトとして、当サイトは適格販売により収入を得ています。
+              </p>
+            )}
+          </div>
+          <div className="flex items-center gap-4">
+            <Link
+              href="/privacy"
+              className="text-slate-400 underline-offset-4 transition hover:text-slate-200 hover:underline"
+            >
+              プライバシーポリシー
+            </Link>
+            <a
+              href="https://smatch-jp.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-slate-400 underline-offset-4 transition hover:text-slate-200 hover:underline"
+            >
+              スマッチ公式サイト
+            </a>
+          </div>
+        </div>
+      </footer>
 
       {/* Help Modal */}
       {isHelpOpen && (
